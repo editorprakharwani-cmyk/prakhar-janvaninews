@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>संपर्क – प्रखर जनवाणी</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="container top-bar-inner">
+      <span id="today-date"></span>
+      <span>RNI: UAHIN/25/A4742</span>
+      <span>✉️ <a href="mailto:editor.prakharjanvani@gmail.com">editor.prakharjanvani@gmail.com</a></span>
+      <span>📞 <a href="tel:6355979099">6355979099</a></span>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="38" fill="#8B0000" stroke="#D4AF37" stroke-width="3"/>
+            <text x="50%" y="38%" text-anchor="middle" fill="#D4AF37" font-size="22" font-weight="bold" font-family="serif" dy=".3em">प्र</text>
+            <text x="50%" y="68%" text-anchor="middle" fill="#fff" font-size="10" font-family="serif" dy=".3em">जनवाणी</text>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <a href="index.html"><h1 class="site-title">प्रखर जनवाणी</h1></a>
+          <p class="tagline">हर ख़बर पर सच की नज़र</p>
+          <p class="site-type">हिंदी साप्ताहिक समाचारपत्र</p>
+        </div>
+      </div>
+    </div>
+  </header>
+  <nav class="main-nav">
+    <div class="container">
+      <button class="nav-toggle" onclick="document.getElementById('navList').classList.toggle('open')">☰ मेनू</button>
+      <ul class="nav-list" id="navList">
+        <li><a href="index.html">🏠 होम</a></li>
+        <li><a href="uttarakhand.html">🏔️ उत्तराखंड</a></li>
+        <li><a href="pradeshik.html">🗺️ प्रादेशिक</a></li>
+        <li><a href="rashtriya.html">🌐 राष्ट्रीय</a></li>
+        <li><a href="khel.html">⚽ खेल</a></li>
+        <li><a href="shiksha.html">📚 शिक्षा</a></li>
+        <li><a href="vigyan.html">🔬 विज्ञान</a></li>
+        <li><a href="contact.html" class="active">📬 संपर्क</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="page-hero">
+    <div class="container">
+      <h1>📬 संपर्क करें</h1>
+      <p>प्रखर जनवाणी से जुड़ें – हम आपकी बात सुनते हैं</p>
+    </div>
+  </div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-info-box">
+          <h3>🏢 कार्यालय पता</h3>
+          <p><strong>संपादक</strong><br/>प्रखर जनवाणी कार्यालय<br/>दून हाइट्स, कांसवली कोठरी,<br/>देहरादून, उत्तराखण्ड 248007</p>
+          <p>✉️ <a href="mailto:editor.prakharjanvani@gmail.com">editor.prakharjanvani@gmail.com</a></p>
+          <p>📞 <a href="tel:6355979099">6355979099</a></p>
+          <hr style="margin:16px 0;border-color:#eee;"/>
+          <p><strong>RNI पंजीकरण:</strong> UAHIN/25/A4742</p>
+          <p><strong>प्रकाशन:</strong> साप्ताहिक (प्रत्येक बुधवार)</p>
+          <p><strong>भाषा:</strong> हिंदी</p>
+          <p><strong>क्षेत्र:</strong> उत्तराखण्ड एवं राष्ट्रीय</p>
+        </div>
+        <div class="contact-info-box">
+          <h3>✉️ संदेश भेजें</h3>
+          <div class="form-group">
+            <label>आपका नाम</label>
+            <input type="text" id="cName" placeholder="अपना नाम लिखें"/>
+          </div>
+          <div class="form-group">
+            <label>मोबाइल / ईमेल</label>
+            <input type="text" id="cContact" placeholder="मोबाइल नंबर या ईमेल"/>
+          </div>
+          <div class="form-group">
+            <label>विषय</label>
+            <select id="cSubject">
+              <option>समाचार सुझाव</option>
+              <option>विज्ञापन जानकारी</option>
+              <option>शिकायत / सुझाव</option>
+              <option>अन्य</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>संदेश</label>
+            <textarea id="cMsg" rows="5" placeholder="अपना संदेश यहाँ लिखें..."></textarea>
+          </div>
+          <button class="btn-primary" onclick="sendMsg()">📤 WhatsApp पर भेजें</button>
+          <p style="font-size:12px;color:#888;margin-top:10px;">यह बटन आपका संदेश WhatsApp पर संपादक को भेजेगा।</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© <span id="year"></span> प्रखर जनवाणी हिंदी साप्ताहिक। सर्वाधिकार सुरक्षित।</p>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const dateEl = document.getElementById('today-date');
+    if (dateEl) dateEl.textContent = new Date().toLocaleDateString('hi-IN', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    function sendMsg() {
+      const name = document.getElementById('cName').value.trim();
+      const contact = document.getElementById('cContact').value.trim();
+      const subj = document.getElementById('cSubject').value;
+      const msg = document.getElementById('cMsg').value.trim();
+      if (!name || !msg) { alert('कृपया नाम और संदेश भरें।'); return; }
+      const text = `*प्रखर जनवाणी – संपर्क फॉर्म*\n\nनाम: ${name}\nसंपर्क: ${contact||'उपलब्ध नहीं'}\nविषय: ${subj}\n\nसंदेश:\n${msg}`;
+      window.open('https://wa.me/916355979099?text=' + encodeURIComponent(text), '_blank');
+    }
+  </script>
+</body>
+</html>

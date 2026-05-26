@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>संपादक पैनल – प्रखर जनवाणी</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@700;900&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    body { background: #f4f1eb; }
+    .char-count { font-size: 11px; color: #888; text-align: right; margin-top: 4px; }
+    .tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .tag-chip { background: var(--crimson); color: #fff; font-size: 11px; padding: 3px 10px; border-radius: 20px; cursor: pointer; }
+    .tag-chip:hover { background: #5c0000; }
+    .preview-box { border: 2px dashed #ddd; border-radius: 8px; padding: 18px; background: #fff; margin-top: 10px; min-height: 80px; font-size: 14px; line-height: 1.8; color: #333; }
+    .btn-secondary { background: #555; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 14px; margin-left: 10px; }
+    .btn-secondary:hover { background: #333; }
+    .status-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .status-published { background: #d4edda; color: #155724; }
+    .status-draft { background: #fff3cd; color: #856404; }
+    .sheet-info { background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 8px; padding: 14px; margin-bottom: 20px; font-size: 13px; }
+    .sheet-info strong { color: #1b5e20; }
+    .empty-table { text-align: center; padding: 30px; color: #999; font-size: 14px; }
+    #toast { position: fixed; bottom: 30px; right: 30px; background: #27ae60; color: #fff; padding: 12px 22px; border-radius: 8px; font-size: 14px; z-index: 9999; display: none; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+  </style>
+</head>
+<body>
+  <div class="admin-panel">
+    <div class="admin-topbar">
+      <h2>✏️ संपादक पैनल – प्रखर जनवाणी</h2>
+      <div>
+        <a href="../index.html" style="color:#ddd;font-size:13px;margin-right:16px;">🏠 वेबसाइट देखें</a>
+        <button class="btn-logout" onclick="logout()">🚪 लॉगआउट</button>
+      </div>
+    </div>
+
+    <div class="admin-body">
+
+      <!-- GOOGLE SHEET LINK -->
+      <div class="admin-card">
+        <h3>📊 Google Sheet स्टोरेज</h3>
+        <div class="sheet-info">
+          <strong>निर्देश:</strong> नीचे दिए लिंक से अपनी Google Sheet खोलें। यहाँ सभी समाचार स्वतः सेव होते हैं। Sheet को किसी के साथ Share करने के लिए "Share" बटन दबाएँ।
+        </div>
+        <div class="form-group">
+          <label>अपनी Google Sheet URL यहाँ दर्ज करें (एक बार सेट करें):</label>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <input type="url" id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/..." style="flex:1;"/>
+            <button class="btn-primary" style="width:auto;padding:10px 18px;" onclick="saveSheetUrl()">💾 सेव करें</button>
+          </div>
+        </div>
+        <a id="openSheetBtn" href="#" target="_blank" class="google-sheet-link" style="display:none;">
+          📊 Google Sheet खोलें →
+        </a>
+        <p id="sheetStatus" style="font-size:12px;color:#888;margin-top:8px;"></p>
+      </div>
+
+      <!-- WRITE NEWS -->
+      <div class="admin-card">
+        <h3>📝 नया समाचार लिखें</h3>
+
+        <div class="form-group">
+          <label>समाचार शीर्षक *</label>
+          <input type="text" id="artTitle" placeholder="समाचार का शीर्षक यहाँ लिखें..." oninput="updateCharCount('artTitle','titleCount',100)"/>
+          <div class="char-count"><span id="titleCount">0</span>/100</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label>श्रेणी *</label>
+            <select id="artCat">
+              <option value="">— श्रेणी चुनें —</option>
+              <option value="uttarakhand">🏔️ उत्तराखंड समाचार</option>
+              <option value="pradeshik">🗺️ अन्य प्रादेशिक</option>
+              <option value="rashtriya">🌐 राष्ट्रीय</option>
+              <option value="antarrashtriya">✈️ अंतराष्ट्रीय</option>
+              <option value="khel">⚽ खेल</option>
+              <option value="manoranjan">🎬 मनोरंजन</option>
+              <option value="shiksha">📚 शिक्षा</option>
+              <option value="career">💼 करियर</option>
+              <option value="vigyan">🔬 विज्ञान</option>
+              <option value="other">📌 अन्य</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>लेखक / संवाददाता</label>
+            <input type="text" id="artAuthor" placeholder="संपादक / संवाददाता का नाम"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>टैग (क्लिक करके जोड़ें)</label>
+          <div class="tag-row">
+            <span class="tag-chip" onclick="addTag('देहरादून')">देहरादून</span>
+            <span class="tag-chip" onclick="addTag('उत्तराखंड')">उत्तराखंड</span>
+            <span class="tag-chip" onclick="addTag('सरकार')">सरकार</span>
+            <span class="tag-chip" onclick="addTag('राजनीति')">राजनीति</span>
+            <span class="tag-chip" onclick="addTag('शिक्षा')">शिक्षा</span>
+            <span class="tag-chip" onclick="addTag('स्वास्थ्य')">स्वास्थ्य</span>
+            <span class="tag-chip" onclick="addTag('खेल')">खेल</span>
+            <span class="tag-chip" onclick="addTag('अपराध')">अपराध</span>
+          </div>
+          <input type="text" id="artTags" placeholder="या अपने टैग यहाँ लिखें (कॉमा से अलग करें)" style="margin-top:8px;"/>
+        </div>
+
+        <div class="form-group">
+          <label>समाचार सामग्री * <small style="color:#888;font-weight:400;">(पूरा समाचार यहाँ लिखें)</small></label>
+          <textarea id="artBody" rows="10" placeholder="यहाँ समाचार की पूरी सामग्री लिखें..." oninput="updatePreview()"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>झलक (Preview)</label>
+          <div class="preview-box" id="previewBox">समाचार लिखने पर यहाँ झलक दिखेगी...</div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button class="btn-primary" style="width:auto;" onclick="publishArticle('published')">✅ प्रकाशित करें</button>
+          <button class="btn-secondary" onclick="publishArticle('draft')">💾 ड्राफ्ट सेव करें</button>
+          <button class="btn-secondary" onclick="clearForm()" style="background:#c0392b;">🗑️ साफ़ करें</button>
+        </div>
+        <p class="success-msg" id="saveSuccess">✅ समाचार सफलतापूर्वक सेव हो गया!</p>
+        <p class="error-msg" id="saveError">❌ कृपया शीर्षक, श्रेणी और सामग्री भरें।</p>
+      </div>
+
+      <!-- ARTICLES TABLE -->
+      <div class="admin-card">
+        <h3>📋 सभी समाचार</h3>
+        <div id="articlesTable"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast">✅ हो गया!</div>
+
+  <script>
+    // Auth check
+    if (localStorage.getItem('pj_logged_in') !== 'true') {
+      window.location.href = 'login.html';
+    }
+
+    function logout() {
+      localStorage.removeItem('pj_logged_in');
+      window.location.href = 'login.html';
+    }
+
+    // ── Google Sheet URL ──
+    function loadSheetUrl() {
+      const url = localStorage.getItem('pj_sheet_url') || '';
+      if (url) {
+        document.getElementById('sheetUrl').value = url;
+        document.getElementById('openSheetBtn').href = url;
+        document.getElementById('openSheetBtn').style.display = 'inline-flex';
+        document.getElementById('sheetStatus').textContent = '✅ Google Sheet लिंक सेट है।';
+      }
+    }
+    function saveSheetUrl() {
+      const url = document.getElementById('sheetUrl').value.trim();
+      if (!url || !url.includes('docs.google.com')) {
+        alert('कृपया सही Google Sheet URL दर्ज करें।'); return;
+      }
+      localStorage.setItem('pj_sheet_url', url);
+      document.getElementById('openSheetBtn').href = url;
+      document.getElementById('openSheetBtn').style.display = 'inline-flex';
+      document.getElementById('sheetStatus').textContent = '✅ Google Sheet लिंक सफलतापूर्वक सेव हुआ!';
+      showToast('Google Sheet URL सेव हो गया!');
+    }
+
+    // ── News CRUD ──
+    function getNews() {
+      try { return JSON.parse(localStorage.getItem('pj_news') || '[]'); } catch { return []; }
+    }
+    function saveNews(arr) {
+      localStorage.setItem('pj_news', JSON.stringify(arr));
+    }
+
+    function updateCharCount(inputId, countId, max) {
+      const val = document.getElementById(inputId).value.length;
+      document.getElementById(countId).textContent = val;
+    }
+
+    function updatePreview() {
+      const body = document.getElementById('artBody').value;
+      document.getElementById('previewBox').textContent = body.slice(0, 300) + (body.length > 300 ? '...' : '') || 'समाचार लिखने पर यहाँ झलक दिखेगी...';
+    }
+
+    function addTag(tag) {
+      const el = document.getElementById('artTags');
+      const current = el.value.trim();
+      el.value = current ? current + ', ' + tag : tag;
+    }
+
+    function clearForm() {
+      ['artTitle','artBody','artAuthor','artTags'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('artCat').value = '';
+      document.getElementById('previewBox').textContent = 'समाचार लिखने पर यहाँ झलक दिखेगी...';
+      document.getElementById('saveSuccess').style.display = 'none';
+      document.getElementById('saveError').style.display = 'none';
+    }
+
+    function publishArticle(status) {
+      const title  = document.getElementById('artTitle').value.trim();
+      const cat    = document.getElementById('artCat').value;
+      const body   = document.getElementById('artBody').value.trim();
+      const author = document.getElementById('artAuthor').value.trim();
+      const tags   = document.getElementById('artTags').value.trim();
+
+      if (!title || !cat || !body) {
+        document.getElementById('saveError').style.display = 'block';
+        document.getElementById('saveSuccess').style.display = 'none';
+        return;
+      }
+      document.getElementById('saveError').style.display = 'none';
+
+      const news = getNews();
+      const article = {
+        id: Date.now(),
+        title, cat, category: cat, body, author, tags, status,
+        date: new Date().toISOString(),
+      };
+      news.unshift(article);
+      saveNews(news);
+      clearForm();
+      renderTable();
+      document.getElementById('saveSuccess').style.display = 'block';
+      showToast(status === 'published' ? 'समाचार प्रकाशित हो गया!' : 'ड्राफ्ट सेव हो गया!');
+      setTimeout(() => { document.getElementById('saveSuccess').style.display = 'none'; }, 3000);
+    }
+
+    function deleteArticle(id) {
+      if (!confirm('क्या आप वाकई इस समाचार को हटाना चाहते हैं?')) return;
+      const news = getNews().filter(n => n.id !== id);
+      saveNews(news);
+      renderTable();
+      showToast('समाचार हटा दिया गया।');
+    }
+
+    function getCatLabel(cat) {
+      const map = {
+        uttarakhand:'उत्तराखंड', pradeshik:'प्रादेशिक', rashtriya:'राष्ट्रीय',
+        antarrashtriya:'अंतराष्ट्रीय', khel:'खेल', manoranjan:'मनोरंजन',
+        shiksha:'शिक्षा', career:'करियर', vigyan:'विज्ञान', other:'अन्य'
+      };
+      return map[cat] || cat;
+    }
+
+    function formatDate(d) {
+      try { return new Date(d).toLocaleDateString('hi-IN', { day:'numeric', month:'short', year:'numeric' }); }
+      catch { return d; }
+    }
+
+    function renderTable() {
+      const el = document.getElementById('articlesTable');
+      const news = getNews();
+      if (!news.length) {
+        el.innerHTML = `<div class="empty-table">📭 अभी कोई समाचार नहीं। ऊपर से समाचार लिखें और प्रकाशित करें।</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <table class="article-table">
+          <thead><tr>
+            <th>#</th><th>शीर्षक</th><th>श्रेणी</th><th>तारीख</th><th>स्थिति</th><th>कार्रवाई</th>
+          </tr></thead>
+          <tbody>
+            ${news.map((n, i) => `
+              <tr>
+                <td>${i+1}</td>
+                <td><a href="../article.html?id=${n.id}" target="_blank" style="font-size:13px;">${n.title.slice(0,60)}${n.title.length>60?'...':''}</a></td>
+                <td>${getCatLabel(n.category)}</td>
+                <td>${formatDate(n.date)}</td>
+                <td><span class="status-badge ${n.status==='published'?'status-published':'status-draft'}">${n.status==='published'?'प्रकाशित':'ड्राफ्ट'}</span></td>
+                <td><button class="btn-del" onclick="deleteArticle(${n.id})">🗑️ हटाएं</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = '✅ ' + msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    // Init
+    loadSheetUrl();
+    renderTable();
+  </script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>समाचार – प्रखर जनवाणी</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .article-page { max-width: 800px; margin: 0 auto; padding: 30px 16px; }
+    .article-header { margin-bottom: 24px; }
+    .article-header h1 { font-family: var(--font-serif); font-size: clamp(22px,4vw,34px); color: var(--ink); line-height: 1.4; margin-bottom: 14px; }
+    .article-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--gray); border-top: 1px solid var(--light-gray); border-bottom: 1px solid var(--light-gray); padding: 10px 0; margin-bottom: 24px; }
+    .article-body { font-family: var(--font-serif); font-size: 17px; line-height: 2; color: #222; }
+    .article-body p { margin-bottom: 18px; }
+    .back-link { display: inline-block; margin-bottom: 20px; color: var(--crimson); font-size: 14px; font-weight: 600; }
+    .not-found { text-align: center; padding: 60px 20px; color: var(--gray); }
+    .not-found h2 { font-size: 24px; margin-bottom: 10px; color: var(--crimson); }
+    .share-bar { display: flex; gap: 10px; margin-top: 28px; padding-top: 20px; border-top: 2px solid var(--paper-border); align-items: center; }
+    .share-bar span { font-size: 13px; font-weight: 600; color: var(--gray); }
+    .share-btn { padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; }
+    .share-wa  { background: #25D366; color: #fff; }
+    .share-cp  { background: var(--light-gray); color: var(--ink); }
+    .tag-list  { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+    .tag-item  { background: var(--paper-dark); border: 1px solid var(--paper-border); padding: 3px 10px; border-radius: 20px; font-size: 12px; color: var(--gray); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="container top-bar-inner">
+      <span>RNI: UAHIN/25/A4742</span>
+      <span>✉️ editor.prakharjanvani@gmail.com</span>
+      <span>📞 6355979099</span>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="38" fill="#8B0000" stroke="#D4AF37" stroke-width="3"/>
+            <text x="50%" y="38%" text-anchor="middle" fill="#D4AF37" font-size="22" font-weight="bold" font-family="serif" dy=".3em">प्र</text>
+            <text x="50%" y="68%" text-anchor="middle" fill="#fff" font-size="10" font-family="serif" dy=".3em">जनवाणी</text>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <a href="index.html"><h1 class="site-title">प्रखर जनवाणी</h1></a>
+          <p class="tagline">हर ख़बर पर सच की नज़र</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav">
+    <div class="container">
+      <button class="nav-toggle" onclick="toggleNav()">☰ मेनू</button>
+      <ul class="nav-list" id="navList">
+        <li><a href="index.html">🏠 होम</a></li>
+        <li><a href="uttarakhand.html">🏔️ उत्तराखंड</a></li>
+        <li><a href="pradeshik.html">🗺️ प्रादेशिक</a></li>
+        <li><a href="rashtriya.html">🌐 राष्ट्रीय</a></li>
+        <li><a href="khel.html">⚽ खेल</a></li>
+        <li><a href="shiksha.html">📚 शिक्षा</a></li>
+        <li><a href="vigyan.html">🔬 विज्ञान</a></li>
+        <li><a href="contact.html">📬 संपर्क</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="container article-page" id="articleContent">
+      <p>लोड हो रहा है...</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© <span id="year"></span> प्रखर जनवाणी हिंदी साप्ताहिक। सर्वाधिकार सुरक्षित।</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    function toggleNav() { document.getElementById('navList').classList.toggle('open'); }
+
+    const params = new URLSearchParams(window.location.search);
+    const id = parseInt(params.get('id'));
+    const news = JSON.parse(localStorage.getItem('pj_news') || '[]');
+    const article = news.find(n => n.id === id);
+    const el = document.getElementById('articleContent');
+
+    const catMap = {
+      uttarakhand:'उत्तराखंड', pradeshik:'प्रादेशिक', rashtriya:'राष्ट्रीय',
+      antarrashtriya:'अंतराष्ट्रीय', khel:'खेल', manoranjan:'मनोरंजन',
+      shiksha:'शिक्षा', career:'करियर', vigyan:'विज्ञान', other:'अन्य'
+    };
+
+    if (!article) {
+      el.innerHTML = `<div class="not-found"><h2>😕 समाचार नहीं मिला</h2><p>यह समाचार उपलब्ध नहीं है।</p><a href="index.html" class="back-link">← होम पर जाएं</a></div>`;
+    } else {
+      document.title = article.title + ' – प्रखर जनवाणी';
+      const d = new Date(article.date).toLocaleDateString('hi-IN', {day:'numeric',month:'long',year:'numeric'});
+      const tags = article.tags ? article.tags.split(',').map(t=>t.trim()).filter(Boolean) : [];
+      const paras = article.body.split('\n').filter(p=>p.trim()).map(p=>`<p>${p}</p>`).join('');
+      el.innerHTML = `
+        <a href="index.html" class="back-link">← होम पर वापस</a>
+        <div class="article-header">
+          <span class="news-cat">${catMap[article.category]||article.category}</span>
+          <h1>${article.title}</h1>
+          <div class="article-meta">
+            <span>📅 ${d}</span>
+            ${article.author ? `<span>✍️ ${article.author}</span>` : ''}
+            <span>📰 प्रखर जनवाणी</span>
+          </div>
+        </div>
+        <div class="article-body">${paras}</div>
+        ${tags.length ? `<div class="tag-list">${tags.map(t=>`<span class="tag-item">#${t}</span>`).join('')}</div>` : ''}
+        <div class="share-bar">
+          <span>📤 शेयर करें:</span>
+          <button class="share-btn share-wa" onclick="shareWA()">WhatsApp</button>
+          <button class="share-btn share-cp" onclick="copyLink()">लिंक कॉपी करें</button>
+        </div>`;
+    }
+
+    function shareWA() {
+      const url = encodeURIComponent(window.location.href);
+      const text = encodeURIComponent(article.title + ' – प्रखर जनवाणी\n');
+      window.open('https://wa.me/?text=' + text + url, '_blank');
+    }
+    function copyLink() {
+      navigator.clipboard.writeText(window.location.href).then(()=>alert('लिंक कॉपी हो गया!'));
+    }
+  </script>
+</body>
+</html>

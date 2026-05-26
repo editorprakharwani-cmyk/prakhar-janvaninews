@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>उत्तराखंड समाचार – प्रखर जनवाणी</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="container top-bar-inner">
+      <span id="today-date"></span>
+      <span>RNI: UAHIN/25/A4742</span>
+      <span>✉️ <a href="mailto:editor.prakharjanvani@gmail.com">editor.prakharjanvani@gmail.com</a></span>
+      <span>📞 6355979099</span>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="38" fill="#8B0000" stroke="#D4AF37" stroke-width="3"/>
+            <text x="50%" y="38%" text-anchor="middle" fill="#D4AF37" font-size="22" font-weight="bold" font-family="serif" dy=".3em">प्र</text>
+            <text x="50%" y="68%" text-anchor="middle" fill="#fff" font-size="10" font-family="serif" dy=".3em">जनवाणी</text>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <a href="index.html"><h1 class="site-title">प्रखर जनवाणी</h1></a>
+          <p class="tagline">हर ख़बर पर सच की नज़र</p>
+          <p class="site-type">हिंदी साप्ताहिक समाचारपत्र</p>
+        </div>
+      </div>
+    </div>
+  </header>
+  <nav class="main-nav">
+    <div class="container">
+      <button class="nav-toggle" onclick="document.getElementById('navList').classList.toggle('open')">☰ मेनू</button>
+      <ul class="nav-list" id="navList">
+        <li><a href="index.html">🏠 होम</a></li>
+        <li><a href="uttarakhand.html">🏔️ उत्तराखंड</a></li>
+        <li><a href="pradeshik.html">🗺️ प्रादेशिक</a></li>
+        <li><a href="rashtriya.html">🌐 राष्ट्रीय</a></li>
+        <li><a href="khel.html">⚽ खेल</a></li>
+        <li><a href="shiksha.html">📚 शिक्षा</a></li>
+        <li><a href="vigyan.html">🔬 विज्ञान</a></li>
+        <li><a href="contact.html">📬 संपर्क</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="page-hero">
+    <div class="container">
+      <h1>🏔️ उत्तराखंड समाचार</h1>
+      <p>उत्तराखंड की ताज़ा और विश्वसनीय ख़बरें</p>
+    </div>
+  </div>
+  <main class="main-content">
+    <div class="container">
+      <div class="content-grid">
+        <div class="news-main">
+          <!-- OWN ARTICLES -->
+          <section style="margin-bottom:32px;">
+            <div class="section-header"><h2>✦ हमारे समाचार</h2></div>
+            <div id="own-articles"></div>
+          </section>
+          <!-- RSS FEED -->
+          <section class="rss-section">
+            <div class="section-header">
+              <h2>🏔️ अमर उजाला की ताज़ा ख़बरें</h2>
+            </div>
+            <div class="rss-feed-grid" id="uk-rss">
+              <p class="loading-text">फीड लोड हो रही है...</p>
+            </div>
+          </section>
+        </div>
+        <aside class="sidebar">
+          <div class="sidebar-box">
+            <div class="sidebar-header">📬 संपर्क</div>
+            <div style="padding:14px;font-size:13px;color:#555;">
+              <p>दून हाइट्स, कांसवली कोठरी,<br/>देहरादून, उत्तराखण्ड 248007</p>
+              <p>✉️ <a href="mailto:editor.prakharjanvani@gmail.com">editor.prakharjanvani@gmail.com</a></p>
+              <p>📞 <a href="tel:6355979099">6355979099</a></p>
+            </div>
+          </div>
+          <div class="sidebar-box admin-box">
+            <a href="admin/login.html" class="admin-btn">✏️ समाचार लिखें / लॉगिन</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© <span id="year"></span> प्रखर जनवाणी हिंदी साप्ताहिक। सर्वाधिकार सुरक्षित।</p>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const dateEl = document.getElementById('today-date');
+    if(dateEl) dateEl.textContent = new Date().toLocaleDateString('hi-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    const CAT_KEY = 'uttarakhand';
+    const RSS_URL = 'https://www.amarujala.com/rss/uttarakhand.xml';
+    const RSS_PROXY = 'https://api.allorigins.win/get?url=';
+
+    // Own articles
+    function getNews(){try{return JSON.parse(localStorage.getItem('pj_news')||'[]');}catch{return[];}}
+    function getCatLabel(c){const m={uttarakhand:'उत्तराखंड',pradeshik:'प्रादेशिक',rashtriya:'राष्ट्रीय',antarrashtriya:'अंतराष्ट्रीय',khel:'खेल',manoranjan:'मनोरंजन',shiksha:'शिक्षा',career:'करियर',vigyan:'विज्ञान',other:'अन्य'};return m[c]||c;}
+    function formatDate(d){try{return new Date(d).toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'numeric'});}catch{return d;}}
+
+    const ownEl = document.getElementById('own-articles');
+    const articles = getNews().filter(n => CAT_KEY === 'all' || n.category === CAT_KEY || n.cat === CAT_KEY);
+    if(!articles.length){
+      ownEl.innerHTML='<p class="loading-text">इस श्रेणी में अभी कोई समाचार नहीं। <a href="admin/login.html">समाचार जोड़ें →</a></p>';
+    } else {
+      ownEl.innerHTML = '<div class="rss-feed-grid">' + articles.map(n=>`
+        <div class="rss-item">
+          <a href="article.html?id=${n.id}">${n.title}</a>
+          <span class="rss-source">📰 प्रखर जनवाणी • ${formatDate(n.date)}</span>
+        </div>`).join('') + '</div>';
+    }
+
+    // RSS
+    async function loadFeed(){
+      const el = document.getElementById('uk-rss');
+      if(!RSS_URL||!el) return;
+      try {
+        const res = await fetch(RSS_PROXY + encodeURIComponent(RSS_URL));
+        const data = await res.json();
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(data.contents,'text/xml');
+        const items = [...xml.querySelectorAll('item')].slice(0,15);
+        if(!items.length){el.innerHTML='<p class="loading-text">फीड उपलब्ध नहीं।</p>';return;}
+        el.innerHTML = items.map(item=>{
+          const title = item.querySelector('title')?.textContent?.trim()||'';
+          const link  = item.querySelector('link')?.textContent?.trim()||'#';
+          const date  = item.querySelector('pubDate')?.textContent?.trim()||'';
+          let d='';try{d=new Date(date).toLocaleDateString('hi-IN',{day:'numeric',month:'short'});}catch{}
+          return `<div class="rss-item"><a href="${link}" target="_blank" rel="noopener">${title}</a><span class="rss-source">अमर उजाला${d?' • '+d:''}</span></div>`;
+        }).join('');
+      } catch(e) {
+        document.getElementById('uk-rss').innerHTML='<p class="loading-text">फीड लोड नहीं हो सकी।</p>';
+      }
+    }
+    loadFeed();
+  </script>
+</body>
+</html>
